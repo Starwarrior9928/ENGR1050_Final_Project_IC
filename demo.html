@@ -12,7 +12,7 @@
 
 <h1>Final demo</h1>
 
-<p>The finished car works like this. I switch on the transmitter, plug in the battery and screw in the kill switch. Holding the left stick fully down for one second arms the car, and the rear rain light goes solid. Pushing the stick past the middle runs the motor at full power through the chain to the rear wheels. Pulling it back coasts, and pulling it fully down brakes. The right stick steers the front wheels through the servo, the suspension soaks up bumps, and the cockpit camera streams a driver's view. If the radio signal drops, the car cuts the motor and brakes on its own.</p>
+<p>The finished car works like this. I switch on the transmitter, plug in the battery and screw in the kill switch. Holding the left stick fully down for one second arms the car, and the rear rain light goes solid. Pushing the stick past the middle runs the motor at full power through the chain to the rear wheels. Pulling it back coasts, and pulling it fully down brakes. The right stick steers the front wheels through the servo, and the suspension soaks up bumps. If the radio signal drops, the car cuts the motor and brakes on its own.</p>
 
 <p>Success looks like the car driving, steering and stopping on the floor with nobody touching it.</p>
 
@@ -21,7 +21,7 @@
 <ul>
   <li>The motor ran from the transmitter through the Nano and relays, with arming and the signal loss failsafe, before the Nano failed.</li>
   <li>The Python simulation passes every safety rule for the throttle and brake logic.</li>
-  <li>The body is fully printed, and the camera and GPS logger worked.</li>
+  <li>The body is fully printed, and the GPS logger worked.</li>
 </ul>
 
 <h2>What does not work yet</h2>
@@ -31,9 +31,15 @@
   <li>The front and rear suspension and the steering are printed but do not work, so the car cannot drive on the ground yet.</li>
 </ul>
 
-<!-- Upload your demo video as media/final-demo.mp4 (under 25 MB),
-     or upload it to YouTube as Unlisted and paste the embed code here instead. -->
-<!-- <video src="media/final-demo.mp4" controls width="560"></video> -->
+<h2>Video and images</h2>
+
+<p>The furthest the car got: the electronics running the motor from the transmitter.</p>
+
+<video src="media/remote-operation.mp4" controls width="320"></video>
+
+<p>The full design, with the suspension and steering that still need work:</p>
+
+<img src="media/car-iso.jpg" alt="Onshape model of the full car." width="640">
 
 <img src="media/drive-sim.png" alt="Simulated test drive showing the brake and motor relays responding to the stick." width="700">
 

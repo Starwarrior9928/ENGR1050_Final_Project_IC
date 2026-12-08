@@ -14,11 +14,11 @@
 
 <h2>Power system and wiring</h2>
 
-<p>A 6S 1300 mAh LiPo (22.2 V, 25.2 V full) feeds the car through a 30 A fuse and a kill switch. A second 5 A fuse protects the electronics branch, which splits into three regulated rails: SERVO from an 8 A UBEC, CAMERA from an LM2596 buck and LOGIC from a Pololu 5 V regulator that powers only the Nano and the relays. Each rail has a 1000 µF capacitor to ride out current spikes. Before every first power up I beep tested for shorts with the battery unplugged, measured each rail with nothing attached, and powered the motor controller through the 5 A fuse first.</p>
+<p>A 6S 1300 mAh LiPo (22.2 V, 25.2 V full) feeds the car through a 30 A fuse and a kill switch. A second 5 A fuse protects the electronics branch, which splits into three regulated rails: SERVO from an 8 A UBEC, a 5 V rail for the GPS logger from an LM2596 buck, and LOGIC from a Pololu 5 V regulator that powers only the Nano and the relays. Each rail has a 1000 µF capacitor to ride out current spikes. Before every first power up I beep tested for shorts with the battery unplugged, measured each rail with nothing attached, and powered the motor controller through the 5 A fuse first.</p>
 
 <a href="media/wiring-map.jpg"><img src="media/wiring-map.jpg" alt="Wiring map from the battery on the left to the controller and motor on the right, with every wire numbered." width="700"></a>
 
-<p>Click the map to open it full size.</p>
+<p>Click the map to open it full size. The map still shows the ESP32-CAM, which I later removed.</p>
 
 <!-- Add a photo of the real wiring here, for example media/wiring.jpg -->
 <!-- <img src="media/wiring.jpg" alt="The wired electronics inside the car." width="400"> -->
@@ -27,8 +27,9 @@
 
 <p>The drive motor is a 24 V 250 W Razor scooter motor with its ZK2430-D controller. The controller only knows on and off: the motor runs at full power when battery voltage reaches its SP wire. An Arduino output cannot supply that, so a relay switches battery voltage onto SP when the Nano asks for throttle. A second relay holds the controller's brake input closed, which cuts motor power. I proved each step by hand first: touching SP to battery voltage ran the motor, and touching BRK+ to BRK− cut it.</p>
 
-<!-- Add the video of the motor running from the transmitter. Upload it as media/motor-test.mp4 (under 25 MB). -->
-<!-- <video src="media/motor-test.mp4" controls width="560"></video> -->
+<p>Remote operation test: the electronics run the motor from the transmitter with no laptop attached.</p>
+
+<video src="media/remote-operation.mp4" controls width="320"></video>
 
 <h2>Arduino Nano drive code</h2>
 
@@ -58,26 +59,27 @@ PASS  Stays disarmed when signal returns with stick up
 PASS  Low supply cuts throttle within 200 ms
 </pre>
 
-<h2>Cockpit camera and GPS logger</h2>
+<h2>GPS speed logger</h2>
 
-<p>An ESP32-CAM sits in the cockpit as a driver's eye view, panned by an SG90 servo on receiver channel 4. A second ESP32 reads a NEO-M8N GPS module to log speed. Both run from the CAMERA rail so the camera's Wi-Fi bursts never touch the Nano's supply. After I replaced an ESP32 and the GPS that an earlier wiring version damaged, both worked.</p>
-
-<!-- Add a screenshot of the camera feed or the GPS output, for example media/camera.jpg -->
-<!-- <img src="media/camera.jpg" alt="View from the cockpit camera." width="400"> -->
+<p>A second ESP32 reads a NEO-M8N GPS module to log the car's speed. It runs from its own 5 V rail, away from the Nano's supply. After I replaced an ESP32 and the GPS that an earlier wiring version damaged, the logger worked. I also planned an ESP32-CAM in the cockpit as a driver's eye view, but it burned out in my first short circuit and I left it out of the final build.</p>
 
 <h2>3D printed body</h2>
 
 <p>I modeled the whole car in Onshape after the RB19 at 1:6.7 scale, including the halo, T cam, front wing and winglets, and printed it in PETG on a Bambu Lab A1. The shell splits into top and bottom halves so I can reach the electronics. The motor and controller bolt to an aluminum frame, and the electronics sit in printed mounts that never touch the aluminum.</p>
 
-<!-- Add photos of the printed body, for example media/body.jpg -->
+<img src="media/car-side.jpg" alt="Side view of the car model." width="700">
+<img src="media/car-front.jpg" alt="Front view of the car model, showing the halo, front wing and front suspension arms." width="460">
+<img src="media/car-top.jpg" alt="Top view with the body cover off, showing the motor, electronics, steering servo and both suspension units." width="700">
+
+<!-- Add a photo of the printed body here, for example media/body.jpg -->
 <!-- <img src="media/body.jpg" alt="The printed body halves." width="400"> -->
 
 <h2>Suspension and steering</h2>
 
 <p>Each end of the car uses double wishbones: two arms per wheel act like a four bar linkage so the wheel moves up and down while staying upright. The rear unit also carries the drive sprocket for the #25 chain. The front unit carries the steering, driven by a DS5160 servo on receiver channel 1. I printed every part in PETG with M5 brass heat inserts and compression springs. Neither end works yet: the printed suspension does not move the way the CAD does, and the steering does not turn the wheels.</p>
 
-<img src="media/cad-front.jpg" alt="CAD render of the front suspension and steering unit." width="340">
-<img src="media/cad-rear.jpg" alt="CAD render of the rear suspension and drive unit." width="340">
+<img src="media/front-suspension-top.jpg" alt="Top view of the front: steering servo and horn in the nose, with the inboard springs and wishbones ahead of it." width="700">
+<img src="media/rear-drive-top.jpg" alt="Top view of the rear: drive unit and inboard springs between the rear wishbones, with the motor shaft on the right." width="700">
 
 <!-- Add a photo of the printed suspension, for example media/suspension.jpg -->
 <!-- <img src="media/suspension.jpg" alt="The printed suspension parts fitted to the car." width="400"> -->
