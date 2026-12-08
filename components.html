@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>F1 RC Car: Components</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<p><a href="index.html">Overview</a> | <a href="components.html">Components</a> | <a href="demo.html">Final demo</a></p>
+
+<h1>Components</h1>
+
+<h2>Power system and wiring</h2>
+
+<p>A 6S 1300 mAh LiPo (22.2 V, 25.2 V full) feeds the car through a 30 A fuse and a kill switch. A second 5 A fuse protects the electronics branch, which splits into three regulated rails: SERVO from an 8 A UBEC, CAMERA from an LM2596 buck and LOGIC from a Pololu 5 V regulator that powers only the Nano and the relays. Each rail has a 1000 µF capacitor to ride out current spikes. Before every first power up I beep tested for shorts with the battery unplugged, measured each rail with nothing attached, and powered the motor controller through the 5 A fuse first.</p>
+
+<a href="media/wiring-map.jpg"><img src="media/wiring-map.jpg" alt="Wiring map from the battery on the left to the controller and motor on the right, with every wire numbered." width="700"></a>
+
+<p>Click the map to open it full size.</p>
+
+<!-- Add a photo of the real wiring here, for example media/wiring.jpg -->
+<!-- <img src="media/wiring.jpg" alt="The wired electronics inside the car." width="400"> -->
+
+<h2>Motor and relay throttle</h2>
+
+<p>The drive motor is a 24 V 250 W Razor scooter motor with its ZK2430-D controller. The controller only knows on and off: the motor runs at full power when battery voltage reaches its SP wire. An Arduino output cannot supply that, so a relay switches battery voltage onto SP when the Nano asks for throttle. A second relay holds the controller's brake input closed, which cuts motor power. I proved each step by hand first: touching SP to battery voltage ran the motor, and touching BRK+ to BRK− cut it.</p>
+
+<!-- Add the video of the motor running from the transmitter. Upload it as media/motor-test.mp4 (under 25 MB). -->
+<!-- <video src="media/motor-test.mp4" controls width="560"></video> -->
+
+<h2>Arduino Nano drive code</h2>
+
+<p>The Nano reads the receiver's left stick on pin D2 and drives the two relays through S8050 transistors. The car starts with the brake on and only arms after the stick is held fully down for one second. Stick low means brake, the middle means coast and past the middle means full throttle. If the radio signal drops for 100 ms, or the Nano's own supply falls below 4.5 V, it opens the throttle, applies the brake and disarms. This ran the motor from the transmitter with the laptop unplugged. The week before the deadline the Nano died and the throttle transistor failed: shorting that transistor's E and B legs by hand still runs the motor, so the power side survived and the switching stage did not.</p>
+
+<p>Code: <a href="code/rc_relay_drive_nano.ino">rc_relay_drive_nano.ino</a></p>
+
+<h2>Python simulation of the drive logic</h2>
+
+<p>With the Nano dead, I tested the logic in Python instead. <a href="code/drive_sim.py">drive_sim.py</a> copies the Nano's state machine line for line, runs it once per simulated millisecond, and feeds it a 15 second scripted test drive with the receiver sending a pulse every 20 ms. The script includes a radio dropout and a supply sag. The program then checks eight safety rules and plots the stick input against the brake and motor relays.</p>
+
+<img src="media/drive-sim.png" alt="Plot of the stick input, brake relay and motor relay over a 15 second simulated drive." width="700">
+
+<pre>
+  2.50 s  ARMED
+  8.88 s  SIGNAL LOST: brake on, disarmed
+ 11.60 s  ARMED
+ 13.00 s  SUPPLY LOW: brake on, disarmed
+
+PASS  Throttle never closes while the brake is on
+PASS  No throttle before arming
+PASS  Arms 1 s after the stick goes down
+PASS  Brake releases at least 50 ms before throttle
+PASS  No chatter between OFF and ON thresholds
+PASS  Signal loss cuts throttle within 100 ms
+PASS  Stays disarmed when signal returns with stick up
+PASS  Low supply cuts throttle within 200 ms
+</pre>
+
+<h2>Cockpit camera and GPS logger</h2>
+
+<p>An ESP32-CAM sits in the cockpit as a driver's eye view, panned by an SG90 servo on receiver channel 4. A second ESP32 reads a NEO-M8N GPS module to log speed. Both run from the CAMERA rail so the camera's Wi-Fi bursts never touch the Nano's supply. After I replaced an ESP32 and the GPS that an earlier wiring version damaged, both worked.</p>
+
+<!-- Add a screenshot of the camera feed or the GPS output, for example media/camera.jpg -->
+<!-- <img src="media/camera.jpg" alt="View from the cockpit camera." width="400"> -->
+
+<h2>3D printed body</h2>
+
+<p>I modeled the whole car in Onshape after the RB19 at 1:6.7 scale, including the halo, T cam, front wing and winglets, and printed it in PETG on a Bambu Lab A1. The shell splits into top and bottom halves so I can reach the electronics. The motor and controller bolt to an aluminum frame, and the electronics sit in printed mounts that never touch the aluminum.</p>
+
+<!-- Add photos of the printed body, for example media/body.jpg -->
+<!-- <img src="media/body.jpg" alt="The printed body halves." width="400"> -->
+
+<h2>Suspension and steering</h2>
+
+<p>Each end of the car uses double wishbones: two arms per wheel act like a four bar linkage so the wheel moves up and down while staying upright. The rear unit also carries the drive sprocket for the #25 chain. The front unit carries the steering, driven by a DS5160 servo on receiver channel 1. I printed every part in PETG with M5 brass heat inserts and compression springs. Neither end works yet: the printed suspension does not move the way the CAD does, and the steering does not turn the wheels.</p>
+
+<img src="media/cad-front.jpg" alt="CAD render of the front suspension and steering unit." width="340">
+<img src="media/cad-rear.jpg" alt="CAD render of the rear suspension and drive unit." width="340">
+
+<!-- Add a photo of the printed suspension, for example media/suspension.jpg -->
+<!-- <img src="media/suspension.jpg" alt="The printed suspension parts fitted to the car." width="400"> -->
+
+</body>
+</html>

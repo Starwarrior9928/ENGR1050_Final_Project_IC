@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>F1 RC Car: Final demo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<p><a href="index.html">Overview</a> | <a href="components.html">Components</a> | <a href="demo.html">Final demo</a></p>
+
+<h1>Final demo</h1>
+
+<p>The finished car works like this. I switch on the transmitter, plug in the battery and screw in the kill switch. Holding the left stick fully down for one second arms the car, and the rear rain light goes solid. Pushing the stick past the middle runs the motor at full power through the chain to the rear wheels. Pulling it back coasts, and pulling it fully down brakes. The right stick steers the front wheels through the servo, the suspension soaks up bumps, and the cockpit camera streams a driver's view. If the radio signal drops, the car cuts the motor and brakes on its own.</p>
+
+<p>Success looks like the car driving, steering and stopping on the floor with nobody touching it.</p>
+
+<h2>What works now</h2>
+
+<ul>
+  <li>The motor ran from the transmitter through the Nano and relays, with arming and the signal loss failsafe, before the Nano failed.</li>
+  <li>The Python simulation passes every safety rule for the throttle and brake logic.</li>
+  <li>The body is fully printed, and the camera and GPS logger worked.</li>
+</ul>
+
+<h2>What does not work yet</h2>
+
+<ul>
+  <li>The Nano and the throttle transistor failed a week before the deadline. Replacement parts are on the way.</li>
+  <li>The front and rear suspension and the steering are printed but do not work, so the car cannot drive on the ground yet.</li>
+</ul>
+
+<!-- Upload your demo video as media/final-demo.mp4 (under 25 MB),
+     or upload it to YouTube as Unlisted and paste the embed code here instead. -->
+<!-- <video src="media/final-demo.mp4" controls width="560"></video> -->
+
+<img src="media/drive-sim.png" alt="Simulated test drive showing the brake and motor relays responding to the stick." width="700">
+
+</body>
+</html>
