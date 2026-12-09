@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>F1 RC Car: Components</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<p><a href="index.html">Overview</a> | <a href="components.html">Components</a> | <a href="demo.html">Final demo</a></p>
+
+<h1>Components</h1>
+
+<h2>Power system and wiring</h2>
+
+<p>A 6S 1300 mAh LiPo (22.2 V, 25.2 V full) feeds the car through a 30 A fuse and a kill switch. A second 5 A fuse protects the electronics branch, which splits into three regulated rails: SERVO from an 8 A UBEC, a 5 V rail for the GPS logger from an LM2596 buck, and LOGIC from a Pololu 5 V regulator that powers only the Nano and the relays. Each rail has a 1000 µF capacitor to ride out current spikes. Before every first power up I beep tested for shorts with the battery unplugged, measured each rail with nothing attached, and powered the motor controller through the 5 A fuse first.</p>
+
+<a href="media/wiring-map.jpg"><img src="media/wiring-map.jpg" alt="Wiring map from the battery on the left to the controller and motor on the right, with every wire numbered." width="700"></a>
+
+<p>Click the map to open it full size. The map still shows the ESP32-CAM, which I later removed.</p>
+
+<p>Power test: switching the car on and off with the kill switch. The rain light comes on with power and the electronics start up cleanly each time.</p>
+
+<video src="media/power-switch-test.mp4" controls width="320"></video>
+
+<h2>Motor and relay throttle</h2>
+
+<p>The drive motor is a 24 V 250 W Razor scooter motor with its ZK2430-D controller. The controller only knows on and off: the motor runs at full power when battery voltage reaches its SP wire. An Arduino output cannot supply that, so a relay switches battery voltage onto SP when the Nano asks for throttle. A second relay holds the controller's brake input closed, which cuts motor power. I proved each step by hand first: touching SP to battery voltage ran the motor, and touching BRK+ to BRK− cut it.</p>
+
+<p>Remote operation test: the electronics run the motor from the transmitter with no laptop attached.</p>
+
+<video src="media/remote-operation.mp4" controls width="320"></video>
+
+<p>Load test: switching the motor on and off quickly from the transmitter while it drives the chain. Every start pulls a current spike from the battery. The test passed: the LOGIC rail held up through the spikes, so the Nano never reset and the motor answered every command.</p>
+
+<video src="media/chain-load-test.mp4" controls width="480"></video>
+
+<h2>Arduino Nano drive code</h2>
+
+<p>The Nano reads the receiver's left stick on pin D2 and drives the two relays through S8050 transistors. The car starts with the brake on and only arms after the stick is held fully down for one second. Stick low means brake, the middle means coast and past the middle means full throttle. If the radio signal drops for 100 ms, or the Nano's own supply falls below 4.5 V, it opens the throttle, applies the brake and disarms. This ran the motor from the transmitter with the laptop unplugged. The week before the deadline the Nano died and the throttle transistor failed: shorting that transistor's E and B legs by hand still runs the motor, so the power side survived and the switching stage did not.</p>
+
+<p>Code: <a href="code/rc_relay_drive_nano.ino">rc_relay_drive_nano.ino</a></p>
+
+<p>The failure: here I probe the dead electronics after the car stopped responding.</p>
+
+<video src="media/broken-final.mp4" controls width="480"></video>
+
+<h2>Python simulation of the drive logic</h2>
+
+<p>With the Nano dead, I tested the logic in Python instead. <a href="code/drive_sim.py">drive_sim.py</a> copies the Nano's state machine line for line, runs it once per simulated millisecond, and feeds it a 15 second scripted test drive with the receiver sending a pulse every 20 ms. The script includes a radio dropout and a supply sag. The program then checks eight safety rules and plots the stick input against the brake and motor relays.</p>
+
+<img src="media/drive-sim.png" alt="Plot of the stick input, brake relay and motor relay over a 15 second simulated drive." width="700">
+
+<pre>
+  2.50 s  ARMED
+  8.88 s  SIGNAL LOST: brake on, disarmed
+ 11.60 s  ARMED
+ 13.00 s  SUPPLY LOW: brake on, disarmed
+
+PASS  Throttle never closes while the brake is on
+PASS  No throttle before arming
+PASS  Arms 1 s after the stick goes down
+PASS  Brake releases at least 50 ms before throttle
+PASS  No chatter between OFF and ON thresholds
+PASS  Signal loss cuts throttle within 100 ms
+PASS  Stays disarmed when signal returns with stick up
+PASS  Low supply cuts throttle within 200 ms
+</pre>
+
+<h2>GPS telemetry logger</h2>
+
+<p>A second ESP32 reads a NEO-M8N GPS module and logs the car's position and speed five times a second. It runs from its own 5 V rail, away from the Nano's supply. After I replaced an ESP32 and the GPS that an earlier wiring version damaged, the logger worked. I also planned an ESP32-CAM in the cockpit as a driver's eye view, but it burned out in my first short circuit and I left it out of the final build.</p>
+
+<p>The data pipeline has three parts:</p>
+
+<ul>
+  <li><a href="code/gps_logger_esp32.ino">gps_logger_esp32.ino</a> runs on the ESP32. It writes each GPS reading as a row in a CSV file on the board's own flash memory, so the car needs no SD card or Wi-Fi link while it drives.</li>
+  <li><a href="code/telemetry_download.py">telemetry_download.py</a> connects to the ESP32 over USB, asks it for the log and saves it as telemetry.csv.</li>
+  <li><a href="code/telemetry_analysis.py">telemetry_analysis.py</a> drops readings with a weak GPS fix, then works out distance, top speed, average moving speed, 0 to 10 km/h time and peak acceleration and braking. It plots a speed trace, a track map colored by speed and an acceleration trace.</li>
+</ul>
+
+<!-- After a logging run, upload telemetry_report.png to media/ and remove these comment marks. -->
+<!-- <img src="media/telemetry_report.png" alt="Speed trace, track map and acceleration from a logged run." width="700"> -->
+
+<h2>3D printed body</h2>
+
+<p>I modeled the whole car in Onshape after the RB19 at 1:6.7 scale, including the halo, T cam, front wing and winglets, and printed it in PETG on a Bambu Lab A1. The shell splits into top and bottom halves so I can reach the electronics. The motor and controller bolt to an aluminum frame, and the electronics sit in printed mounts that never touch the aluminum.</p>
+
+<img src="media/car-side.jpg" alt="Side view of the car model." width="700">
+<img src="media/car-front.jpg" alt="Front view of the car model, showing the halo, front wing and front suspension arms." width="460">
+<img src="media/car-top.jpg" alt="Top view with the body cover off, showing the motor, electronics, steering servo and both suspension units." width="700">
+
+<img src="media/car-built.jpg" alt="The printed car with its engine cover and sidepods off, beside the removed body panels." width="640">
+
+<h2>Suspension and steering</h2>
+
+<p>Each end of the car uses double wishbones: two arms per wheel act like a four bar linkage so the wheel moves up and down while staying upright. The rear unit also carries the drive sprocket for the #25 chain. The front unit carries the steering, driven by a DS5160 servo on receiver channel 1. I printed every part in PETG with M5 brass heat inserts and compression springs. Neither end works yet: the printed suspension does not move the way the CAD does, and the steering does not turn the wheels.</p>
+
+<img src="media/front-suspension-top.jpg" alt="Top view of the front: steering servo and horn in the nose, with the inboard springs and wishbones ahead of it." width="700">
+<img src="media/rear-drive-top.jpg" alt="Top view of the rear: drive unit and inboard springs between the rear wishbones, with the motor shaft on the right." width="700">
+
+</body>
+</html>
