@@ -68,9 +68,20 @@ PASS  Stays disarmed when signal returns with stick up
 PASS  Low supply cuts throttle within 200 ms
 </pre>
 
-<h2>GPS speed logger</h2>
+<h2>GPS telemetry logger</h2>
 
-<p>A second ESP32 reads a NEO-M8N GPS module to log the car's speed. It runs from its own 5 V rail, away from the Nano's supply. After I replaced an ESP32 and the GPS that an earlier wiring version damaged, the logger worked. I also planned an ESP32-CAM in the cockpit as a driver's eye view, but it burned out in my first short circuit and I left it out of the final build.</p>
+<p>A second ESP32 reads a NEO-M8N GPS module and logs the car's position and speed five times a second. It runs from its own 5 V rail, away from the Nano's supply. After I replaced an ESP32 and the GPS that an earlier wiring version damaged, the logger worked. I also planned an ESP32-CAM in the cockpit as a driver's eye view, but it burned out in my first short circuit and I left it out of the final build.</p>
+
+<p>The data pipeline has three parts:</p>
+
+<ul>
+  <li><a href="code/gps_logger_esp32.ino">gps_logger_esp32.ino</a> runs on the ESP32. It writes each GPS reading as a row in a CSV file on the board's own flash memory, so the car needs no SD card or Wi-Fi link while it drives.</li>
+  <li><a href="code/telemetry_download.py">telemetry_download.py</a> connects to the ESP32 over USB, asks it for the log and saves it as telemetry.csv.</li>
+  <li><a href="code/telemetry_analysis.py">telemetry_analysis.py</a> drops readings with a weak GPS fix, then works out distance, top speed, average moving speed, 0 to 10 km/h time and peak acceleration and braking. It plots a speed trace, a track map colored by speed and an acceleration trace.</li>
+</ul>
+
+<!-- After a logging run, upload telemetry_report.png to media/ and remove these comment marks. -->
+<!-- <img src="media/telemetry_report.png" alt="Speed trace, track map and acceleration from a logged run." width="700"> -->
 
 <h2>3D printed body</h2>
 
