@@ -20,8 +20,9 @@
 
 <p>Click the map to open it full size. The map still shows the ESP32-CAM, which I later removed.</p>
 
-<!-- Add a photo of the real wiring here, for example media/wiring.jpg -->
-<!-- <img src="media/wiring.jpg" alt="The wired electronics inside the car." width="400"> -->
+<p>Power test: switching the car on and off with the kill switch. The rain light comes on with power and the electronics start up cleanly each time.</p>
+
+<video src="media/power-switch-test.mp4" controls width="320"></video>
 
 <h2>Motor and relay throttle</h2>
 
@@ -31,11 +32,19 @@
 
 <video src="media/remote-operation.mp4" controls width="320"></video>
 
+<p>Load test: switching the motor on and off quickly from the transmitter while it drives the chain. Every start pulls a current spike from the battery. The test passed: the LOGIC rail held up through the spikes, so the Nano never reset and the motor answered every command.</p>
+
+<video src="media/chain-load-test.mp4" controls width="480"></video>
+
 <h2>Arduino Nano drive code</h2>
 
 <p>The Nano reads the receiver's left stick on pin D2 and drives the two relays through S8050 transistors. The car starts with the brake on and only arms after the stick is held fully down for one second. Stick low means brake, the middle means coast and past the middle means full throttle. If the radio signal drops for 100 ms, or the Nano's own supply falls below 4.5 V, it opens the throttle, applies the brake and disarms. This ran the motor from the transmitter with the laptop unplugged. The week before the deadline the Nano died and the throttle transistor failed: shorting that transistor's E and B legs by hand still runs the motor, so the power side survived and the switching stage did not.</p>
 
 <p>Code: <a href="code/rc_relay_drive_nano.ino">rc_relay_drive_nano.ino</a></p>
+
+<p>The failure: here I probe the dead electronics after the car stopped responding.</p>
+
+<video src="media/broken-final.mp4" controls width="480"></video>
 
 <h2>Python simulation of the drive logic</h2>
 
@@ -71,8 +80,7 @@ PASS  Low supply cuts throttle within 200 ms
 <img src="media/car-front.jpg" alt="Front view of the car model, showing the halo, front wing and front suspension arms." width="460">
 <img src="media/car-top.jpg" alt="Top view with the body cover off, showing the motor, electronics, steering servo and both suspension units." width="700">
 
-<!-- Add a photo of the printed body here, for example media/body.jpg -->
-<!-- <img src="media/body.jpg" alt="The printed body halves." width="400"> -->
+<img src="media/car-built.jpg" alt="The printed car with its engine cover and sidepods off, beside the removed body panels." width="640">
 
 <h2>Suspension and steering</h2>
 
@@ -80,9 +88,6 @@ PASS  Low supply cuts throttle within 200 ms
 
 <img src="media/front-suspension-top.jpg" alt="Top view of the front: steering servo and horn in the nose, with the inboard springs and wishbones ahead of it." width="700">
 <img src="media/rear-drive-top.jpg" alt="Top view of the rear: drive unit and inboard springs between the rear wishbones, with the motor shaft on the right." width="700">
-
-<!-- Add a photo of the printed suspension, for example media/suspension.jpg -->
-<!-- <img src="media/suspension.jpg" alt="The printed suspension parts fitted to the car." width="400"> -->
 
 </body>
 </html>
